@@ -1,8 +1,12 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 using ExileCore2.Shared.Attributes;
 using ExileCore2.Shared.Interfaces;
 using ExileCore2.Shared.Nodes;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace StashForDummies;
 
@@ -12,6 +16,9 @@ public class StashForDummiesSettings : ISettings
 
     [Menu("Stash items hotkey", "Starts stashing while the stash and the inventory are open. Press again (or Escape) to stop.")]
     public HotkeyNodeV2 StashHotkey { get; set; } = new(Keys.F3);
+
+    [Menu("Open filter menu", "Point at an item in the inventory or the stash and press this to set a filter. Default: middle mouse button (MButton).")]
+    public HotkeyNodeV2 FilterMenuHotkey { get; set; } = new(Keys.MButton);
 
     [Menu("Show 'Stash items' button", "A small button next to the inventory while the stash and the inventory are open. Drag it by its edge.")]
     public ToggleNode ShowButton { get; set; } = new(true);
@@ -31,6 +38,42 @@ public class StashForDummiesSettings : ISettings
     [IgnoreMenu] public List<StashRule> Rules { get; set; } = [];
     [IgnoreMenu] public List<int> ProtectedCells { get; set; } = [];
     [IgnoreMenu] public List<StashTab> KnownTabs { get; set; } = [];
+
+    /// <summary>
+    /// Takes over everything from settings read from the file. The nodes stay the same objects: the settings page
+    /// and the event handlers hold on to them.
+    /// </summary>
+    public void TakeFrom(StashForDummiesSettings loaded, JsonSerializerSettings json)
+    {
+        // Known tabs come from the game, the file can only be older. Empty = ours are left alone.
+        loaded.KnownTabs = [];
+
+        // Without nulls: a node that is null in the file keeps its current value.
+        var serializer = JsonSerializer.Create(json);
+        serializer.NullValueHandling = NullValueHandling.Ignore;
+        JsonConvert.PopulateObject(JObject.FromObject(loaded, serializer).ToString(), this, json);
+
+        // Populating adds to lists instead of replacing them.
+        DumbTab = loaded.DumbTab;
+        Rules = loaded.Rules;
+        ProtectedCells = loaded.ProtectedCells;
+        Repair();
+    }
+
+    /// <summary>The file can be edited by hand: make sure that nothing the plugin relies on is missing or out of range.</summary>
+    public void Repair()
+    {
+        Rules = (Rules ?? []).Where(x => x != null).ToList();
+        ProtectedCells ??= [];
+        KnownTabs = (KnownTabs ?? []).Where(x => x != null).ToList();
+        foreach (var rule in Rules)
+        {
+            rule.Key ??= "";
+            rule.Label ??= "";
+        }
+        Delays ??= new DelaySettings();
+        Delays.Repair();
+    }
 }
 
 [Submenu(CollapsedByDefault = false)]
@@ -62,4 +105,10 @@ public class DelaySettings
 
     [Menu("Max wait for a tab to load (ms)", "A tab that isn't loaded by then is skipped; its items stay in the inventory.")]
     public RangeNode<int> TabLoadTimeout { get; set; } = new(2500, 250, 10000);
+
+    public void Repair()
+    {
+        foreach (var node in new[] { MouseSpeed, HoverTimeout, BeforeClick, AfterClick, RandomExtra, TabKey, AfterTabSwitch, TabLoadTimeout })
+            node.Value = Math.Clamp(node.Value, node.Min, node.Max);
+    }
 }

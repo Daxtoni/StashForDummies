@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Windows.Forms;
 using Hexa.NET.ImGui;
 
 namespace StashForDummies;
@@ -41,14 +42,36 @@ public partial class StashForDummies
         ImGui.SeparatorText("Protected inventory slots");
         ImGui.TextColored(Muted, "Items whose top left corner is in a ticked slot are never stashed.");
         DrawProtectedCells();
+
+        ImGui.SeparatorText("Settings file");
+        DrawReloadButton();
     }
 
-    #region Filters made by middle-click
+    private void DrawReloadButton()
+    {
+        ImGui.TextWrapped($"For changes made by hand in {InternalName}_settings.json. Save the file and reload it here before you " +
+                          "change anything in the HUD: every change in the HUD overwrites the file.");
+        ImGui.BeginDisabled(IsRunning);
+        if (ImGui.Button("Reload settings from file"))
+            _reloadRequested = true;
+        ImGui.EndDisabled();
+
+        if (_reloadResult.Text is { } text)
+            TextWrappedColored(_reloadResult.Ok ? Muted : Warning, text);
+    }
+
+    #region Item filters
 
     private void DrawSimpleRules()
     {
         ImGui.SeparatorText("Item filters");
-        ImGui.TextColored(Muted, "Middle-click an item in the inventory or the stash to add one.");
+        var key = Settings.FilterMenuHotkey.Value;
+        ImGui.TextColored(Muted, key.Key switch
+        {
+            Keys.None => "To add one, first set a key for 'Open filter menu' above.",
+            Keys.MButton => "Middle-click an item in the inventory or the stash to add one.",
+            _ => $"Point at an item in the inventory or the stash and press {key} to add one.",
+        });
 
         var rules = Settings.Rules.Where(x => x.Kind != FilterKind.Query).OrderBy(x => x.Kind).ToList();
         if (rules.Count == 0 ||

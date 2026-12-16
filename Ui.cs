@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using ExileCore2;
 using ExileCore2.PoEMemory.MemoryObjects;
 using ExileCore2.Shared.Enums;
+using ExileCore2.Shared.Nodes;
 using Hexa.NET.ImGui;
 
 namespace StashForDummies;
@@ -17,7 +18,7 @@ public partial class StashForDummies
 
     private const string KeepLabel = "Keep in inventory";
 
-    /// <summary>The middle-click window: first the filter menu (Option is null), then the stash list.</summary>
+    /// <summary>The window opened with the filter menu key: first the filter menu (Option is null), then the stash list.</summary>
     private sealed class Popup
     {
         public ItemInfo Item;
@@ -30,18 +31,18 @@ public partial class StashForDummies
     }
 
     private Popup _popup;
-    private bool _middleWasDown;
+    private bool _menuKeyWasDown;
     private bool _mouseWasDown;
 
-    #region Middle click
+    #region Filter menu
 
-    private void UpdateMiddleClick()
+    private void UpdateFilterMenuKey()
     {
-        var down = Input.IsKeyDown(Keys.MButton);
+        var down = IsDown(Settings.FilterMenuHotkey.Value);
         // On release: the press itself may first have to bring the focus back from the overlay to the game.
-        var clicked = !down && _middleWasDown;
-        _middleWasDown = down;
-        CloseOnOutsideClick(down);
+        var clicked = !down && _menuKeyWasDown;
+        _menuKeyWasDown = down;
+        CloseOnOutsideClick();
 
         if (IsRunning || !GameController.IngameState.IngameUi.InventoryPanel.IsVisible)
         {
@@ -57,10 +58,21 @@ public partial class StashForDummies
             _popup = new Popup { Item = info, Position = mouse };
     }
 
-    // Clicks outside of overlay windows go to the game and ImGui never sees them, so this reads the real buttons.
-    private void CloseOnOutsideClick(bool middleDown)
+    private static bool IsDown(HotkeyNodeV2.HotkeyNodeValue hotkey)
     {
-        var down = middleDown || Input.IsKeyDown(Keys.LButton) || Input.IsKeyDown(Keys.RButton);
+        var key = hotkey.Key & Keys.KeyCode;
+        return key != Keys.None && Input.IsKeyDown(key) &&
+               (!hotkey.Key.HasFlag(Keys.Control) || Input.IsKeyDown(Keys.ControlKey)) &&
+               (!hotkey.Key.HasFlag(Keys.Shift) || Input.IsKeyDown(Keys.ShiftKey)) &&
+               (!hotkey.Key.HasFlag(Keys.Alt) || Input.IsKeyDown(Keys.Menu)) &&
+               (!hotkey.Win || Input.IsKeyDown(Keys.LWin) || Input.IsKeyDown(Keys.RWin));
+    }
+
+    // Clicks outside of overlay windows go to the game and ImGui never sees them, so this reads the real buttons.
+    // Only mouse buttons: the menu key may be a letter that is being typed into the search box.
+    private void CloseOnOutsideClick()
+    {
+        var down = Input.IsKeyDown(Keys.MButton) || Input.IsKeyDown(Keys.LButton) || Input.IsKeyDown(Keys.RButton);
         var pressed = down && !_mouseWasDown;
         _mouseWasDown = down;
 

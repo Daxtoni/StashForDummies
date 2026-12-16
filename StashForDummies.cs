@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
 using ExileCore2;
+using Newtonsoft.Json;
 
 namespace StashForDummies;
 
@@ -13,10 +14,13 @@ public partial class StashForDummies : BaseSettingsPlugin<StashForDummiesSetting
     private List<StashTab> _tabs = [];
     private long _nextTabRefresh;
     private bool _saveRequested;
+    private bool _reloadRequested;
+    private (bool Ok, string Text) _reloadResult;
 
     public override bool Initialise()
     {
         Name = "Stash For Dummies";
+        Settings.Repair();
         _tabs = Settings.KnownTabs;
         Input.RegisterKey(Keys.Escape);
         Input.RegisterKey(Settings.StashHotkey.Value);
@@ -43,6 +47,11 @@ public partial class StashForDummies : BaseSettingsPlugin<StashForDummiesSetting
     {
         // Pumped even when the game or the panels are gone: the run then ends itself and lets go of Ctrl.
         PumpRun();
+        if (_reloadRequested)
+        {
+            _reloadRequested = false;
+            ReloadSettings();
+        }
         if (_saveRequested)
         {
             _saveRequested = false;
@@ -58,7 +67,7 @@ public partial class StashForDummies : BaseSettingsPlugin<StashForDummiesSetting
         if (Settings.StashHotkey.PressedOnce())
             StartOrStop(fromOverlay: false);
 
-        UpdateMiddleClick();
+        UpdateFilterMenuKey();
     }
 
     public override void Render()
@@ -98,6 +107,34 @@ public partial class StashForDummies : BaseSettingsPlugin<StashForDummiesSetting
 
     /// <summary>Saves in the next tick, not in the middle of drawing a window.</summary>
     private void SaveSoon() => _saveRequested = true;
+
+    // Not _LoadSettings(): that falls back to default settings when the file has a mistake, and the next save
+    // would then overwrite the file with them.
+    private void ReloadSettings()
+    {
+        try
+        {
+            var loaded = JsonConvert.DeserializeObject<StashForDummiesSettings>(
+                GameController.Settings.LoadSettings(this) ?? "", SettingsContainer.jsonSettings);
+            if (loaded == null)
+                throw new InvalidOperationException("the file is empty");
+            Settings.TakeFrom(loaded, SettingsContainer.jsonSettings);
+        }
+        catch (Exception e)
+        {
+            _reloadResult = (false, $"Not loaded, nothing was changed: {e.Message}");
+            LogError($"{Name}: settings file not loaded, {e.Message}");
+            return;
+        }
+
+        Input.RegisterKey(Settings.StashHotkey.Value);
+        _saveRequested = false;
+        _popup = null;
+        _draftOwner = default;
+        _draftText = null;
+        _nextTabRefresh = 0;
+        _reloadResult = (true, $"Loaded at {DateTime.Now:HH:mm:ss}, {Settings.Rules.Count} filters.");
+    }
 
     private void SetRule(FilterOption option, bool keep, StashTab tab)
     {

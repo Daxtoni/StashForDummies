@@ -4,7 +4,8 @@ Moves the inventory into the stash with Ctrl+Click, one click per item, grouped 
 
 1. In the plugin settings, pick the **Dumb Tab**. Everything without a filter goes there.
 2. Open the stash and the inventory, then press the hotkey (default F3) or the **Stash items** button.
-3. Middle-click an item in the inventory or stash to send it, or items like it, to another tab.
+3. Middle-click an item in the inventory or stash to send it, or items like it, to another tab. The button can be
+   changed in the settings (**Open filter menu**), also to a keyboard key.
 
 To stop a run: move the mouse, close the stash, or press the hotkey again.
 
@@ -37,3 +38,9 @@ Dumb Tab.
 
 Tabs are remembered by name and type. If you rename a tab, its filters show "tab not found" and the items stay in
 the inventory until you pick the tab again.
+
+## Editing the settings file
+
+The settings are in `config/<profile>/StashForDummies_settings.json` (the profile is usually `global`). Save the file,
+then press **Reload settings from file** at the bottom of the plugin settings, before you change anything in the HUD:
+every change in the HUD overwrites the file. If the file has a mistake, the button shows the line and nothing changes.
