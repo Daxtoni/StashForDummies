@@ -106,11 +106,7 @@ public partial class StashForDummies
         var size = ImGui.GetFontSize() * new Vector2(26, 30);
         if (popup.JustOpened)
         {
-            // The list is tall: move it up far enough to stay on the screen.
-            var position = picking
-                ? Vector2.Max(Vector2.Zero, Vector2.Min(popup.Position, ImGui.GetIO().DisplaySize - size))
-                : popup.Position;
-            ImGui.SetNextWindowPos(position);
+            ImGui.SetNextWindowPos(picking ? KeepOnScreen(popup.Position, size) : popup.Position);
             ImGui.SetNextWindowFocus();
         }
 
@@ -126,6 +122,16 @@ public partial class StashForDummies
                 DrawTabPicker(popup);
             else
                 DrawFilterMenu(popup);
+
+            // The menu is as big as its content, which is only known now: place it, and show it once ImGui has also
+            // resized it. Until then it would flash up with the size it had for the previous item.
+            if (popup.JustOpened && !picking)
+            {
+                var window = ImGuiP.GetCurrentWindow();
+                ImGui.SetWindowPos(KeepOnScreen(popup.Position, ImGuiP.CalcWindowNextAutoFitSize(window)));
+                ImGuiP.SetWindowHiddenAndSkipItemsForCurrentFrame(window);
+                window.HiddenFramesCannotSkipItems = 2;
+            }
         }
         popup.Min = ImGui.GetWindowPos();
         popup.Max = popup.Min + ImGui.GetWindowSize();
@@ -134,6 +140,9 @@ public partial class StashForDummies
         // Choosing an option swaps the window, which then needs its own position and focus.
         popup.JustOpened = picking != (popup.Option != null);
     }
+
+    private static Vector2 KeepOnScreen(Vector2 position, Vector2 size) =>
+        Vector2.Max(Vector2.Zero, Vector2.Min(position, ImGui.GetIO().DisplaySize - size));
 
     /// <summary>After a click in the popup: that click took the focus, so the hotkey would not work right after.</summary>
     private void ClosePopup()
