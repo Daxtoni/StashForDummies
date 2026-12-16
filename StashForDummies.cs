@@ -4,9 +4,9 @@ using System.Linq;
 using System.Windows.Forms;
 using ExileCore2;
 
-namespace StashSorter;
+namespace StashForDummies;
 
-public partial class StashSorter : BaseSettingsPlugin<StashSorterSettings>
+public partial class StashForDummies : BaseSettingsPlugin<StashForDummiesSettings>
 {
     private const int TabRefreshMs = 1000;
 
@@ -16,7 +16,7 @@ public partial class StashSorter : BaseSettingsPlugin<StashSorterSettings>
 
     public override bool Initialise()
     {
-        Name = "Stash Sorter";
+        Name = "Stash For Dummies";
         _tabs = Settings.KnownTabs;
         Input.RegisterKey(Keys.Escape);
         Input.RegisterKey(Settings.StashHotkey.Value);

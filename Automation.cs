@@ -11,9 +11,9 @@ using ExileCore2.Shared;
 using ExileCore2.Shared.Enums;
 using RectangleF = ExileCore2.Shared.RectangleF;
 
-namespace StashSorter;
+namespace StashForDummies;
 
-public partial class StashSorter
+public partial class StashForDummies
 {
     private const int InventoryColumns = 12;
     private const int InventoryRows = 5;

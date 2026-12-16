@@ -1,4 +1,4 @@
-# Stash Sorter (PoE2)
+# Stash For Dummies (PoE2)
 
 Moves the inventory into the stash with Ctrl+Click, one click per item, grouped by target tab.
 

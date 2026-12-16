@@ -6,7 +6,7 @@ using ExileCore2.PoEMemory.Elements;
 using ExileCore2.Shared.Enums;
 using Newtonsoft.Json;
 
-namespace StashSorter;
+namespace StashForDummies;
 
 /// <summary>One top-level stash tab. Index is its position in the stash UI.</summary>
 public class StashTab

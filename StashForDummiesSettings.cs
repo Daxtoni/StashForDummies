@@ -4,9 +4,9 @@ using ExileCore2.Shared.Attributes;
 using ExileCore2.Shared.Interfaces;
 using ExileCore2.Shared.Nodes;
 
-namespace StashSorter;
+namespace StashForDummies;
 
-public class StashSorterSettings : ISettings
+public class StashForDummiesSettings : ISettings
 {
     public ToggleNode Enable { get; set; } = new(true);
 

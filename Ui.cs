@@ -7,9 +7,9 @@ using ExileCore2.PoEMemory.MemoryObjects;
 using ExileCore2.Shared.Enums;
 using Hexa.NET.ImGui;
 
-namespace StashSorter;
+namespace StashForDummies;
 
-public partial class StashSorter
+public partial class StashForDummies
 {
     private static readonly Vector4 Muted = new(0.65f, 0.65f, 0.65f, 1f);
     private static readonly Vector4 Accent = new(0.95f, 0.8f, 0.4f, 1f);
@@ -108,7 +108,7 @@ public partial class StashSorter
         else
             flags |= ImGuiWindowFlags.AlwaysAutoResize;
 
-        if (ImGui.Begin(picking ? "##StashSorterPicker" : "##StashSorterMenu", flags))
+        if (ImGui.Begin(picking ? "##StashForDummiesPicker" : "##StashForDummiesMenu", flags))
         {
             if (picking)
                 DrawTabPicker(popup);
@@ -245,8 +245,8 @@ public partial class StashSorter
 
         var inventory = GameController.IngameState.IngameUi.InventoryPanel.GetClientRectCache;
         ImGui.SetNextWindowPos(new Vector2(inventory.X - ImGui.GetFontSize() * 12, inventory.Center.Y), ImGuiCond.FirstUseEver);
-        if (ImGui.Begin("##StashSorterButton", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.AlwaysAutoResize |
-                                               ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoFocusOnAppearing))
+        if (ImGui.Begin("##StashForDummiesButton", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.AlwaysAutoResize |
+                                                   ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoFocusOnAppearing))
         {
             if (ImGui.Button(IsRunning ? "Stop###toggle" : "Stash items###toggle"))
                 StartOrStop(fromOverlay: true);

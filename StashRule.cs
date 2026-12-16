@@ -9,7 +9,7 @@ using ItemFilterLibrary;
 using Newtonsoft.Json;
 using Map = ExileCore2.PoEMemory.Components.Map;
 
-namespace StashSorter;
+namespace StashForDummies;
 
 /// <summary>What a filter looks at. Saved as a number: only add new kinds at the end.</summary>
 public enum FilterKind

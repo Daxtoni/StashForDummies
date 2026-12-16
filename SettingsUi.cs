@@ -4,9 +4,9 @@ using System.Linq;
 using System.Numerics;
 using Hexa.NET.ImGui;
 
-namespace StashSorter;
+namespace StashForDummies;
 
-public partial class StashSorter
+public partial class StashForDummies
 {
     private static readonly string PriorityText = string.Join(" > ", FilterOption.Priority.Select(FilterOption.LabelOf));
 

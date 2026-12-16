@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using ItemFilterLibrary;
 
-namespace StashSorter;
+namespace StashForDummies;
 
 /// <summary>Compiles "Item Query" filters (item filter syntax, like .ifl files) and remembers the result per text.</summary>
 public static class ItemQueries
