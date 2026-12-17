@@ -117,7 +117,7 @@ public partial class StashForDummies
 
     private async SyncTask<bool> StashEverything()
     {
-        if (GameController.IngameState.IngameUi.Cursor is { Action: not MouseActionType.Free })
+        if (CursorOccupied())
             return Stop("there is something on the cursor");
 
         foreach (var rule in Settings.Rules.Where(x => x.Kind == FilterKind.Query))
@@ -212,6 +212,16 @@ public partial class StashForDummies
             group.Items.Sort((a, b) => (a.Item.X, a.Item.Y).CompareTo((b.Item.X, b.Item.Y)));
         return ordered;
     }
+
+    /// <summary>
+    /// A held item is read from the server's cursor inventory. Cursor.Action also knows about a currency waiting for its
+    /// target, but it is garbage when its offset is outdated after a game patch, so only its real values count.
+    /// </summary>
+    private bool CursorOccupied() =>
+        GameController.IngameState.ServerData.PlayerInventories
+            .FirstOrDefault(x => x?.TypeId == InventoryNameE.Cursor1)?.Inventory?.InventorySlotItems is { Count: > 0 } ||
+        GameController.IngameState.IngameUi.Cursor?.Action
+            is MouseActionType.HoldItem or MouseActionType.UseItem or MouseActionType.HoldItemForSell;
 
     private IList<ServerInventory.InventSlotItem> InventorySlots() =>
         GameController.IngameState.ServerData.PlayerInventories.FirstOrDefault()?.Inventory?.InventorySlotItems ?? [];
